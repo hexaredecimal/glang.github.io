@@ -1,0 +1,34 @@
+site_name: lang
+site_description: Glang language guide, standard-library reference, and Go backend documentation.
+theme:
+  name: windmill
+extra_javascript:
+  - js/glang.js
+extra_css:
+  - css/glang.css
+  
+nav:
+  - Home: index.md
+  - Download: downloads.md
+  - Getting started: getting-started.md
+  - Build from source: build-from-source.md
+  - Projects and imports: projects.md
+  - Language:
+      - Overview: language/index.md
+      - Lexical structure: language/lexical-structure.md
+      - Types and data: language/types.md
+      - Functions and generics: language/functions-and-generics.md
+      - Control flow: language/control-flow.md
+      - Operators: language/operators.md
+      - Memory and ownership: language/memory.md
+      - Attributes and reflection: language/attributes-and-reflection.md
+      - Async status: language/async.md
+  - Standard library:
+      - Overview: standard-library/index.md
+      - Containers and algorithms: standard-library/containers.md
+      - Strings, I/O, and files: standard-library/strings-and-io.md
+      - Time APIs (not available): standard-library/time.md
+  - Go backend and interoperability: native-interop.md
+  - CLI, tests, and editor support: toolchain.md
+  - Examples: examples.md
+  - Current limitations: limitations.md
