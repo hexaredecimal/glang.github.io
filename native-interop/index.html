@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    
+    <link rel="canonical" href="https://glang.github.io/native-interop/">
+    <link rel="shortcut icon" href="../img/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+    <title>Go backend and interoperability - lang</title>
+    <link href="../css/bootstrap-3.3.7.min.css" rel="stylesheet">
+    <link href="../css/font-awesome-4.7.0.css" rel="stylesheet">
+    <link href="../css/base.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/highlight.css">
+    <link href="../css/glang.css" rel="stylesheet">
+    <!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
+    <![endif]-->
+
+    <script src="../js/jquery-3.2.1.min.js"></script>
+    <script src="../js/bootstrap-3.3.7.min.js"></script>
+    <script src="../js/highlight.pack.js"></script>
+    
+    <base target="_top">
+    <script>
+      var base_url = '..';
+      var is_top_frame = false;
+        
+        var pageToc = [
+          {title: "Go backend and interoperability", url: "#_top", children: [
+              {title: "Inline Go", url: "#inline-go" },
+              {title: "Runtime package imports", url: "#runtime-package-imports" },
+              {title: "Function pointers", url: "#function-pointers" },
+              {title: "Boundaries", url: "#boundaries" },
+          ]},
+        ];
+
+    </script>
+    <script src="../js/base.js"></script>
+      <script src="../js/glang.js"></script> 
+</head>
+
+<body>
+<script>
+if (is_top_frame) { $('body').addClass('wm-top-page'); }
+</script>
+
+
+
+<div class="container-fluid wm-page-content">
+  <a name="_top"></a>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="../toolchain/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="../toolchain/" class="btn btn-xs btn-link">
+        CLI, tests, and editor support
+      </a>
+    </div>
+    
+    <div class="wm-article-nav">
+      <a href="../standard-library/time/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../standard-library/time/" class="btn btn-xs btn-link">
+        Time APIs (not available)
+      </a>
+    </div>
+    
+  </div>
+
+    
+
+    <h1 id="go-backend-and-interoperability">Go backend and interoperability</h1>
+<p>Glang source currently compiles to Go. The older C++ interop model is not
+available in this backend: Glang does not emit C++ declarations, accept native
+C++ headers into the generated program, or provide a general C ABI bridge.</p>
+<h2 id="inline-go">Inline Go</h2>
+<p>For operations that cannot yet be expressed in Glang, import <code>std.low</code> and use
+one of its two source-level escape hatches:</p>
+<pre><code class="language-glang">import std.low;
+
+int byte_length(std::string value) =&gt;
+    std::low::asm&lt;int&gt;(&quot;int32(len(value))&quot;);
+
+void initialize() {
+    std::asm(&quot;_ = 1&quot;);
+}
+</code></pre>
+<p><code>std::low::asm&lt;T&gt;("...")</code> emits the literal contents as a Go expression and
+uses <code>T</code> as the Glang result type. <code>std::asm("...")</code> emits Go statements in
+the current function. The argument must be a string literal.</p>
+<p>Inline source is copied into generated Go. It is not parsed or type-checked by
+Glang; Go reports invalid syntax, names, imports, and type mismatches when the
+generated source is formatted or built. Keep inline blocks small and prefer a
+normal Glang function around them so the rest of the application remains
+editable and type-checked.</p>
+<h2 id="runtime-package-imports">Runtime package imports</h2>
+<p>The backend adds Go imports required by compiler/runtime features and the
+standard library. For example, formatted output uses <code>fmt</code>, filesystem
+operations use Go's <code>os</code> and <code>filepath</code> APIs, and structural equality may use
+<code>reflect</code>. These imports are generated implementation details.</p>
+<p>The compiler does not currently configure arbitrary Go modules for Glang
+source or expose a general mechanism for declaring Go package imports from
+ordinary Glang code. Inline Go that names an unavailable package will fail
+during Go formatting or compilation.</p>
+<h2 id="function-pointers">Function pointers</h2>
+<p>C-style function pointer declarators are supported as Glang callable values:</p>
+<pre><code class="language-glang">int double_value(int value) =&gt; value * 2;
+
+void main() {
+    int (*transform)(int) = double_value;
+    int result = transform(21);
+}
+</code></pre>
+<p>Variadic function pointer parameters use the language's slice-based variadic
+representation, not Go's variadic call syntax. This is not a native C callback
+ABI guarantee.</p>
+<h2 id="boundaries">Boundaries</h2>
+<p>Do not pass Glang pointers or structs to C/C++ libraries as if their layout or
+calling convention were guaranteed. The current generated program is Go code,
+and inline Go is the only supported source-level escape hatch described here.
+See <a href="../limitations/">Current limitations</a>.</p>
+
+  <br>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="../toolchain/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="../toolchain/" class="btn btn-xs btn-link">
+        CLI, tests, and editor support
+      </a>
+    </div>
+    
+    <div class="wm-article-nav">
+      <a href="../standard-library/time/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../standard-library/time/" class="btn btn-xs btn-link">
+        Time APIs (not available)
+      </a>
+    </div>
+    
+  </div>
+
+    <br>
+</div>
+
+<footer class="container-fluid wm-page-content">
+  <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a> using <a href="https://github.com/gristlabs/mkdocs-windmill">Windmill</a> theme by Grist Labs.</p>
+</footer>
+
+</body>
+</html>

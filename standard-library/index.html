@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    
+    <link rel="canonical" href="https://glang.github.io/standard-library/">
+    <link rel="shortcut icon" href="../img/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+    <title>Overview - lang</title>
+    <link href="../css/bootstrap-3.3.7.min.css" rel="stylesheet">
+    <link href="../css/font-awesome-4.7.0.css" rel="stylesheet">
+    <link href="../css/base.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/highlight.css">
+    <link href="../css/glang.css" rel="stylesheet">
+    <!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
+    <![endif]-->
+
+    <script src="../js/jquery-3.2.1.min.js"></script>
+    <script src="../js/bootstrap-3.3.7.min.js"></script>
+    <script src="../js/highlight.pack.js"></script>
+    
+    <base target="_top">
+    <script>
+      var base_url = '..';
+      var is_top_frame = false;
+        
+        var pageToc = [
+          {title: "Standard library", url: "#_top", children: [
+              {title: "Module index", url: "#module-index" },
+              {title: "Import examples", url: "#import-examples" },
+              {title: "Guides", url: "#guides" },
+          ]},
+        ];
+
+    </script>
+    <script src="../js/base.js"></script>
+      <script src="../js/glang.js"></script> 
+</head>
+
+<body>
+<script>
+if (is_top_frame) { $('body').addClass('wm-top-page'); }
+</script>
+
+
+
+<div class="container-fluid wm-page-content">
+  <a name="_top"></a>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="containers/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="containers/" class="btn btn-xs btn-link">
+        Containers and algorithms
+      </a>
+    </div>
+    
+    <div class="wm-article-nav">
+      <a href="../language/async/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../language/async/" class="btn btn-xs btn-link">
+        Async status
+      </a>
+    </div>
+    
+  </div>
+
+    
+
+    <h1 id="standard-library">Standard library</h1>
+<p>The current standard library lives in the repository's <code>std/</code> directory and
+is imported with dotted module names. Most APIs are Glang source; a small
+number of runtime and operating-system operations use compiler intrinsics or
+typed inline Go.</p>
+<h2 id="module-index">Module index</h2>
+<table>
+<thead>
+<tr>
+<th>Import</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>std.any</code></td>
+<td>The <code>std::any</code> value type used for heterogeneous values.</td>
+</tr>
+<tr>
+<td><code>std.assert</code></td>
+<td><code>assert(condition)</code> and <code>assert(condition, message)</code>.</td>
+</tr>
+<tr>
+<td><code>std.panic</code></td>
+<td>Panic helpers and typed panic-value behavior.</td>
+</tr>
+<tr>
+<td><code>std.print</code></td>
+<td><code>std::format</code> and <code>std::println</code> with sequential <code>{}</code> placeholders.</td>
+</tr>
+<tr>
+<td><code>std.string</code></td>
+<td>String search, trim, case conversion, replacement, split/join, iteration, and custom <code>+</code>/<code>+=</code>.</td>
+</tr>
+<tr>
+<td><code>std.string_builder</code></td>
+<td>Mutable <code>std::StringBuilder</code>.</td>
+</tr>
+<tr>
+<td><code>std.symbol</code></td>
+<td><code>std::symbol</code>, parts, membership, conversion, and first/last access.</td>
+</tr>
+<tr>
+<td><code>std.iter</code></td>
+<td><code>std::Iterator&lt;T&gt;</code> and iteration over arrays and slices.</td>
+</tr>
+<tr>
+<td><code>std.container</code></td>
+<td>Imports the array, list, map, pair, set, stack, and queue modules.</td>
+</tr>
+<tr>
+<td><code>std.container.array</code></td>
+<td>Fixed-size <code>std::Array&lt;T, N&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>std.container.list</code></td>
+<td>Dynamic <code>std::List&lt;T&gt;</code> backed by a slice.</td>
+</tr>
+<tr>
+<td><code>std.container.map</code></td>
+<td>Helpers for the built-in <code>Value[Key]</code> hashmap.</td>
+</tr>
+<tr>
+<td><code>std.container.pair</code></td>
+<td><code>std::Pair&lt;First, Second&gt;</code> and <code>pair(...)</code>.</td>
+</tr>
+<tr>
+<td><code>std.container.set</code></td>
+<td>Unique-value <code>std::Set&lt;T&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>std.container.stack</code></td>
+<td>LIFO <code>std::Stack&lt;T&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>std.container.queue</code></td>
+<td>FIFO <code>std::Queue&lt;T&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>std.option</code></td>
+<td>Tagged <code>std::Option&lt;T&gt;</code>, <code>some</code>, <code>none</code>, and unwrapping helpers.</td>
+</tr>
+<tr>
+<td><code>std.result</code></td>
+<td>Tagged <code>std::Result&lt;T&gt;</code>, <code>ok</code>, <code>err</code>, and result helpers.</td>
+</tr>
+<tr>
+<td><code>std.math</code></td>
+<td>Generic arithmetic helpers such as <code>abs</code>, <code>min</code>, <code>max</code>, <code>clamp</code>, <code>sqrt</code>, <code>pow</code>, and <code>factorial</code>.</td>
+</tr>
+<tr>
+<td><code>std.fs</code></td>
+<td>Convenience file and path APIs with <code>std::Result&lt;T&gt;</code> errors.</td>
+</tr>
+<tr>
+<td><code>std.fs.file</code></td>
+<td>File read/write/append/remove, directory creation, file-kind queries, and line helpers.</td>
+</tr>
+<tr>
+<td><code>std.fs.path</code></td>
+<td>Path operations and string <code>/</code> joining.</td>
+</tr>
+<tr>
+<td><code>std.low</code></td>
+<td><code>std::asm</code> and typed <code>std::low::asm&lt;T&gt;</code> for inline Go.</td>
+</tr>
+</tbody>
+</table>
+<p>Modules such as <code>std.time</code>, <code>std.async</code>, <code>std.reflect</code>, and historical
+<code>std.algo</code> modules are not included in the current source tree.</p>
+<h2 id="import-examples">Import examples</h2>
+<pre><code class="language-glang">import std.assert;
+import std.container.list;
+import std.print;
+import std.string;
+
+void main() {
+    std::List&lt;int&gt; values = std::List&lt;int&gt;::new();
+    values.push(42);
+    std::println(&quot;value = {}&quot;, values.get(0));
+    assert(values.size() == 1, &quot;list size&quot;);
+}
+</code></pre>
+<p>An import loads the module's source and its imports. A module import does not
+configure a project manifest or a third-party Go package. See
+<a href="../projects/">Source files and imports</a>.</p>
+<h2 id="guides">Guides</h2>
+<ul>
+<li><a href="containers/">Containers and iteration</a></li>
+<li><a href="strings-and-io/">Strings, formatting, and files</a></li>
+<li><a href="time/">Time and dates</a> (not implemented in the current standard library)</li>
+<li><a href="../native-interop/">Go inline source</a></li>
+</ul>
+<p>The <code>.g</code> declarations in the matching source module are the exact API
+reference for a particular compiler revision.</p>
+
+  <br>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="containers/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="containers/" class="btn btn-xs btn-link">
+        Containers and algorithms
+      </a>
+    </div>
+    
+    <div class="wm-article-nav">
+      <a href="../language/async/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../language/async/" class="btn btn-xs btn-link">
+        Async status
+      </a>
+    </div>
+    
+  </div>
+
+    <br>
+</div>
+
+<footer class="container-fluid wm-page-content">
+  <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a> using <a href="https://github.com/gristlabs/mkdocs-windmill">Windmill</a> theme by Grist Labs.</p>
+</footer>
+
+</body>
+</html>

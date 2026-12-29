@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    
+    <link rel="canonical" href="https://glang.github.io/projects/">
+    <link rel="shortcut icon" href="../img/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+    <title>Projects and imports - lang</title>
+    <link href="../css/bootstrap-3.3.7.min.css" rel="stylesheet">
+    <link href="../css/font-awesome-4.7.0.css" rel="stylesheet">
+    <link href="../css/base.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/highlight.css">
+    <link href="../css/glang.css" rel="stylesheet">
+    <!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
+    <![endif]-->
+
+    <script src="../js/jquery-3.2.1.min.js"></script>
+    <script src="../js/bootstrap-3.3.7.min.js"></script>
+    <script src="../js/highlight.pack.js"></script>
+    
+    <base target="_top">
+    <script>
+      var base_url = '..';
+      var is_top_frame = false;
+        
+        var pageToc = [
+          {title: "Source files, modules, and imports", url: "#_top", children: [
+              {title: "Organize source", url: "#organize-source" },
+              {title: "Dotted module names", url: "#dotted-module-names" },
+              {title: "Selective imports", url: "#selective-imports" },
+              {title: "Practical guidance", url: "#practical-guidance" },
+          ]},
+        ];
+
+    </script>
+    <script src="../js/base.js"></script>
+      <script src="../js/glang.js"></script> 
+</head>
+
+<body>
+<script>
+if (is_top_frame) { $('body').addClass('wm-top-page'); }
+</script>
+
+
+
+<div class="container-fluid wm-page-content">
+  <a name="_top"></a>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="../language/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="../language/" class="btn btn-xs btn-link">
+        Overview
+      </a>
+    </div>
+    
+    <div class="wm-article-nav">
+      <a href="../build-from-source/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../build-from-source/" class="btn btn-xs btn-link">
+        Build from source
+      </a>
+    </div>
+    
+  </div>
+
+    
+
+    <h1 id="source-files-modules-and-imports">Source files, modules, and imports</h1>
+<p>The current compiler workflow is source-file based. <code>gcli build</code> and
+<code>gcli run</code> accept a <code>.g</code> entry file; project manifests such as <code>glang.toml</code>
+are not implemented.</p>
+<h2 id="organize-source">Organize source</h2>
+<p>Use a <code>.g</code> file for each module and keep imports near the top of the file:</p>
+<pre><code class="language-text">hello/
+  main.g
+  greeting.g
+</code></pre>
+<p><code>greeting.g</code>:</p>
+<pre><code class="language-glang">std::string greeting(std::string name) =&gt;
+    &quot;hello, &quot; + name;
+</code></pre>
+<p><code>main.g</code>:</p>
+<pre><code class="language-glang">import std.assert;
+import std.string;
+import greeting;
+
+void main() {
+    assert(greeting(&quot;Glang&quot;) == &quot;hello, Glang&quot;, &quot;module import&quot;);
+}
+</code></pre>
+<p>Compile the entry file from a directory where the compiler can resolve the
+local module:</p>
+<pre><code class="language-console">gcli build main.g -o hello
+</code></pre>
+<h2 id="dotted-module-names">Dotted module names</h2>
+<p>A dotted path maps to directories and a <code>.g</code> file. For example,
+<code>import std.fs.file;</code> refers to <code>std/fs/file.g</code>; <code>import app.routes;</code> refers to
+<code>app/routes.g</code>. The compiler recursively loads imported modules and checks
+their declarations together with the entry source.</p>
+<p>The standard library is distributed in the repository's <code>std/</code> directory.
+Keep that directory accessible to the compiler when building outside the
+repository. Module lookup is based on the source/import location and the
+compiler's standard-library search paths; this revision does not provide
+configurable project include directories or a dependency manifest.</p>
+<h2 id="selective-imports">Selective imports</h2>
+<p>An import may name selected declarations:</p>
+<pre><code class="language-glang">import std.container.list: List;
+</code></pre>
+<p>Operator declarations from an imported module are made available through the
+module's imported declarations; they are not named in an import list. Import
+<code>std.string</code> when using Glang's standard string concatenation operators.</p>
+<h2 id="practical-guidance">Practical guidance</h2>
+<ul>
+<li>Prefer one clear entry point with <code>void main()</code> or <code>int main()</code>.</li>
+<li>Keep reusable functions and types in nearby <code>.g</code> modules.</li>
+<li>Build from a predictable working directory when using relative runtime file
+  paths.</li>
+<li>Use <code>gcli build FILE --go -o FILE.go</code> to inspect the formatted Go output.</li>
+</ul>
+<p>The compiler currently does not resolve third-party package dependencies or
+configure Go modules for Glang source imports. Inline Go may refer to Go
+packages that the backend includes, but it does not add arbitrary Go module
+dependencies.</p>
+
+  <br>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="../language/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="../language/" class="btn btn-xs btn-link">
+        Overview
+      </a>
+    </div>
+    
+    <div class="wm-article-nav">
+      <a href="../build-from-source/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../build-from-source/" class="btn btn-xs btn-link">
+        Build from source
+      </a>
+    </div>
+    
+  </div>
+
+    <br>
+</div>
+
+<footer class="container-fluid wm-page-content">
+  <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a> using <a href="https://github.com/gristlabs/mkdocs-windmill">Windmill</a> theme by Grist Labs.</p>
+</footer>
+
+</body>
+</html>

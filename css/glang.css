@@ -1,0 +1,114 @@
+
+
+:root {
+    --bg: #181818;
+    --fg: white;
+    --title: black;
+    --accent: #fbab02;
+}
+
+
+.navbar {
+    background-color: #f2f2f2;
+    color: black;
+    box-shadow: -3px 4px 10px rgba(0, 0, 0, .24), -8px 20px 20px 0px rgba(0, 0, 0, .05);
+    border: none;
+    border-radius: 0px;
+    margin-bottom: 0px;
+    height: 50px;
+    z-index: 2;
+}
+
+.wm-top-title {
+    color: var(--title);
+    font-weight: 400;
+    font-size: 2em;
+    line-height: 1;
+    padding-left: 2em;
+    height: 100%;
+    background-image: url(/assets/images/glang.png);
+    background-size: 50px 50px;
+    background-position: 20px 00px;
+    background-repeat: no-repeat;
+    animation: slide 200ms linear;
+}
+
+@keyframes slide {
+    from {
+        background-position: -70px 00px;
+    }
+    to  {
+        background-position: 20px 00px;
+    }
+}
+
+
+.glang-hero {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+}
+
+.glang-hero > img {
+    background: transparent;
+    border: none;
+    transform: rotate(340deg);
+    transition: 1s ease-in-out;
+    animation: 1s image_rotate;
+    translate: 0px;
+}
+
+@keyframes image_rotate {
+    from {
+        transform: rotate(0deg);
+        translate: -500px;
+    }
+
+    to {
+        transform: rotate(-20deg);
+        translate: 0px;
+    }
+}
+
+.glang-hero > img:hover {
+    transform: rotate3d(1, 1, 1, 291deg);
+    transition: 1s ease-in-out;
+}
+
+.wm-toc-pane {
+    position: absolute;
+    top: 0px;
+    padding-top: 70px;
+    height: 100%;
+    min-width: 250px;
+    max-width: 350px;
+    z-index: 1;
+    background-color: #f2f2f2;
+    border-right: 1px solid #e0e0e0;
+    overflow: auto;
+    margin-left: 0px;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-bottom: 2rem;
+    transition: margin-left 0.3s;
+    box-shadow: 1px -6px 14px 0px #a79e9e;;
+}
+
+.wm-toctree a, .wm-toctree a:visited, .wm-toctree a:hover, .wm-toctree a:focus {
+    color: var(--bg);
+    text-decoration: none;
+    outline: none;
+}
+.wm-toc-li.wm-current {
+    background-color: var(--bg);
+    color: var(--fg);
+}
+
+.wm-toc-li.wm-current:hover {
+    background-color: var(--accent);
+    color: var(--fg);
+    transition: 1s ease-in;
+}
+
+.wm-toc-li.wm-current > a {
+    color: var(--fg);
+}

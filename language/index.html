@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    
+    <link rel="canonical" href="https://glang.github.io/language/">
+    <link rel="shortcut icon" href="../img/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+    <title>Overview - lang</title>
+    <link href="../css/bootstrap-3.3.7.min.css" rel="stylesheet">
+    <link href="../css/font-awesome-4.7.0.css" rel="stylesheet">
+    <link href="../css/base.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/highlight.css">
+    <link href="../css/glang.css" rel="stylesheet">
+    <!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
+    <![endif]-->
+
+    <script src="../js/jquery-3.2.1.min.js"></script>
+    <script src="../js/bootstrap-3.3.7.min.js"></script>
+    <script src="../js/highlight.pack.js"></script>
+    
+    <base target="_top">
+    <script>
+      var base_url = '..';
+      var is_top_frame = false;
+        
+        var pageToc = [
+          {title: "The Glang language", url: "#_top", children: [
+              {title: "Compilation model", url: "#compilation-model" },
+              {title: "A first example", url: "#a-first-example" },
+              {title: "Language guides", url: "#language-guides" },
+          ]},
+        ];
+
+    </script>
+    <script src="../js/base.js"></script>
+      <script src="../js/glang.js"></script> 
+</head>
+
+<body>
+<script>
+if (is_top_frame) { $('body').addClass('wm-top-page'); }
+</script>
+
+
+
+<div class="container-fluid wm-page-content">
+  <a name="_top"></a>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="lexical-structure/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="lexical-structure/" class="btn btn-xs btn-link">
+        Lexical structure
+      </a>
+    </div>
+    
+    <div class="wm-article-nav">
+      <a href="../projects/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../projects/" class="btn btn-xs btn-link">
+        Projects and imports
+      </a>
+    </div>
+    
+  </div>
+
+    
+
+    <h1 id="the-glang-language">The Glang language</h1>
+<p>Glang is a statically typed, C-like language with a Go source backend. The
+compiler frontend is written in C++; it parses and type-checks Glang, emits Go
+source, and relies on the Go toolchain to format and build the result.
+Standard-library modules are primarily authored in Glang.</p>
+<h2 id="compilation-model">Compilation model</h2>
+<ol>
+<li>The lexer turns <code>.g</code> text into tokens and records source locations.</li>
+<li>The parser builds declarations, types, statements, and expressions.</li>
+<li>Module loading and type checking resolve imports, overloads, and generic
+   specializations.</li>
+<li>The Go backend writes a generated <code>package main</code> source file.</li>
+<li><code>go fmt</code> formats generated source; <code>go build</code> or <code>go run</code> invokes the Go
+   compiler.</li>
+</ol>
+<p>Generated names and internal runtime helpers are not a stable ABI. Some
+frontend constructs are not yet supported by Go code generation; see
+<a href="../limitations/">Limitations</a>.</p>
+<h2 id="a-first-example">A first example</h2>
+<pre><code class="language-glang">import std.assert;
+import std.print;
+import std.string;
+
+struct Point {
+    int x;
+    int y;
+}
+
+int sum(Point point) =&gt; point.x + point.y;
+
+void main() {
+    Point point = Point{x: 20, y: 22};
+    std::println(&quot;sum = {}&quot;, sum(point));
+    assert(sum(point) == 42, &quot;point sum&quot;);
+}
+</code></pre>
+<p>Save this as <code>main.g</code>, then build with <code>gcli build main.g -o main</code>.
+<code>std.string</code> defines the string concatenation operators; importing it makes
+them available.</p>
+<h2 id="language-guides">Language guides</h2>
+<ul>
+<li><a href="lexical-structure/">Lexical structure</a>: comments, identifiers, literals,
+  declarations, and imports.</li>
+<li><a href="types/">Types and data</a>: scalars, structs, tagged unions, enums, tuples,
+  pointers, arrays, slices, and hashmaps.</li>
+<li><a href="functions-and-generics/">Functions and generics</a>: overloads, UFCS,
+  function pointers, closures, templates, and slice-based variadics.</li>
+<li><a href="control-flow/">Control flow</a>: conditionals, switch, loops, iteration,
+  <code>break</code>, <code>continue</code>, and <code>defer</code>.</li>
+<li><a href="operators/">Operators</a>: built-in expressions, custom operators, string
+  operators, and literal suffixes.</li>
+<li><a href="memory/">Memory</a>: Go-backed values, pointers, slices, and lifetime
+  responsibilities.</li>
+<li><a href="attributes-and-reflection/">Attributes</a>: compiler attributes and
+  user-defined literal conversions.</li>
+</ul>
+<p>The <a href="../standard-library/">standard-library overview</a> explains the
+modules currently shipped under <code>std/</code>.</p>
+
+  <br>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="lexical-structure/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="lexical-structure/" class="btn btn-xs btn-link">
+        Lexical structure
+      </a>
+    </div>
+    
+    <div class="wm-article-nav">
+      <a href="../projects/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../projects/" class="btn btn-xs btn-link">
+        Projects and imports
+      </a>
+    </div>
+    
+  </div>
+
+    <br>
+</div>
+
+<footer class="container-fluid wm-page-content">
+  <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a> using <a href="https://github.com/gristlabs/mkdocs-windmill">Windmill</a> theme by Grist Labs.</p>
+</footer>
+
+</body>
+</html>

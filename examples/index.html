@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    
+    <link rel="canonical" href="https://glang.github.io/examples/">
+    <link rel="shortcut icon" href="../img/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+    <title>Examples - lang</title>
+    <link href="../css/bootstrap-3.3.7.min.css" rel="stylesheet">
+    <link href="../css/font-awesome-4.7.0.css" rel="stylesheet">
+    <link href="../css/base.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/highlight.css">
+    <link href="../css/glang.css" rel="stylesheet">
+    <!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
+    <![endif]-->
+
+    <script src="../js/jquery-3.2.1.min.js"></script>
+    <script src="../js/bootstrap-3.3.7.min.js"></script>
+    <script src="../js/highlight.pack.js"></script>
+    
+    <base target="_top">
+    <script>
+      var base_url = '..';
+      var is_top_frame = false;
+        
+        var pageToc = [
+          {title: "Examples", url: "#_top", children: [
+              {title: "Core examples", url: "#core-examples" },
+              {title: "Create a self-checking example", url: "#create-a-self-checking-example" },
+          ]},
+        ];
+
+    </script>
+    <script src="../js/base.js"></script>
+      <script src="../js/glang.js"></script> 
+</head>
+
+<body>
+<script>
+if (is_top_frame) { $('body').addClass('wm-top-page'); }
+</script>
+
+
+
+<div class="container-fluid wm-page-content">
+  <a name="_top"></a>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="../limitations/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="../limitations/" class="btn btn-xs btn-link">
+        Current limitations
+      </a>
+    </div>
+    
+    <div class="wm-article-nav">
+      <a href="../toolchain/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../toolchain/" class="btn btn-xs btn-link">
+        CLI, tests, and editor support
+      </a>
+    </div>
+    
+  </div>
+
+    
+
+    <h1 id="examples">Examples</h1>
+<p>The compiler repository has small programs under <code>examples/</code> and focused
+regressions under <code>tests/</code>. The runnable test suite is the most reliable
+source of current syntax:</p>
+<pre><code class="language-console">nob test
+</code></pre>
+<h2 id="core-examples">Core examples</h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Topics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/hexaredecimal/glang/blob/main/examples/tagged_union.g"><code>examples/tagged_union.g</code></a></td>
+<td>Tagged unions, symbols, variadics, strings, containers, iteration, maps, results, and filesystem calls.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/hexaredecimal/glang/blob/main/examples/linked_list.g"><code>examples/linked_list.g</code></a></td>
+<td>Structs, pointers, and linked data.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/hexaredecimal/glang/blob/main/examples/file_read.g"><code>examples/file_read.g</code></a></td>
+<td>File access through the standard filesystem module.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/hexaredecimal/glang/blob/main/examples/json_parser.g"><code>examples/json_parser.g</code></a></td>
+<td>A larger source-level parsing example.</td>
+</tr>
+</tbody>
+</table>
+<p>Build a standalone example from the repository root:</p>
+<pre><code class="language-console">gcli build examples/tagged_union.g -o build/tagged_union
+</code></pre>
+<p>Generated Go is formatted with <code>go fmt</code> before the Go toolchain builds it.
+Examples in <code>examples/cui/</code> and <code>examples/workspace/</code> are larger integrations
+and may require additional native dependencies or may track separate
+experiments; they are not the minimal compiler smoke suite.</p>
+<h2 id="create-a-self-checking-example">Create a self-checking example</h2>
+<pre><code class="language-glang">import std.assert;
+import std.string;
+
+struct Point {
+    int x;
+    int y;
+}
+
+void main() {
+    Point point = Point{x: 2, y: 3};
+    assert(point.x + point.y == 5, &quot;point fields&quot;);
+}
+</code></pre>
+<p>For code intended to prevent regressions, add it to <code>tests/</code> rather than
+leaving it as an untracked demonstration. See
+<a href="../toolchain/">CLI, tests, and editor support</a>.</p>
+
+  <br>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="../limitations/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="../limitations/" class="btn btn-xs btn-link">
+        Current limitations
+      </a>
+    </div>
+    
+    <div class="wm-article-nav">
+      <a href="../toolchain/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../toolchain/" class="btn btn-xs btn-link">
+        CLI, tests, and editor support
+      </a>
+    </div>
+    
+  </div>
+
+    <br>
+</div>
+
+<footer class="container-fluid wm-page-content">
+  <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a> using <a href="https://github.com/gristlabs/mkdocs-windmill">Windmill</a> theme by Grist Labs.</p>
+</footer>
+
+</body>
+</html>

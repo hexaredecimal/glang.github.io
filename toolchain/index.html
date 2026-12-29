@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    
+    <link rel="canonical" href="https://glang.github.io/toolchain/">
+    <link rel="shortcut icon" href="../img/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+    <title>CLI, tests, and editor support - lang</title>
+    <link href="../css/bootstrap-3.3.7.min.css" rel="stylesheet">
+    <link href="../css/font-awesome-4.7.0.css" rel="stylesheet">
+    <link href="../css/base.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/highlight.css">
+    <link href="../css/glang.css" rel="stylesheet">
+    <!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
+    <![endif]-->
+
+    <script src="../js/jquery-3.2.1.min.js"></script>
+    <script src="../js/bootstrap-3.3.7.min.js"></script>
+    <script src="../js/highlight.pack.js"></script>
+    
+    <base target="_top">
+    <script>
+      var base_url = '..';
+      var is_top_frame = false;
+        
+        var pageToc = [
+          {title: "CLI, tests, and editor support", url: "#_top", children: [
+              {title: "gcli", url: "#gcli" },
+              {title: "Regression tests", url: "#regression-tests" },
+              {title: "Language server", url: "#language-server" },
+              {title: "Troubleshooting", url: "#troubleshooting" },
+          ]},
+        ];
+
+    </script>
+    <script src="../js/base.js"></script>
+      <script src="../js/glang.js"></script> 
+</head>
+
+<body>
+<script>
+if (is_top_frame) { $('body').addClass('wm-top-page'); }
+</script>
+
+
+
+<div class="container-fluid wm-page-content">
+  <a name="_top"></a>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="../examples/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="../examples/" class="btn btn-xs btn-link">
+        Examples
+      </a>
+    </div>
+    
+    <div class="wm-article-nav">
+      <a href="../native-interop/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../native-interop/" class="btn btn-xs btn-link">
+        Go backend and interoperability
+      </a>
+    </div>
+    
+  </div>
+
+    
+
+    <h1 id="cli-tests-and-editor-support">CLI, tests, and editor support</h1>
+<h2 id="gcli"><code>gcli</code></h2>
+<p>The current CLI provides <code>build</code> and <code>run</code> commands for source files, plus
+language-server modes:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gcli build FILE -o OUTPUT</code></td>
+<td>Emit Go, run <code>go fmt</code>, and build an executable with Go.</td>
+</tr>
+<tr>
+<td><code>gcli build FILE --go -o OUTPUT.go</code></td>
+<td>Emit and format Go source without building an executable.</td>
+</tr>
+<tr>
+<td><code>gcli build FILE --go --stdout</code></td>
+<td>Write generated Go source to standard output.</td>
+</tr>
+<tr>
+<td><code>gcli run FILE</code></td>
+<td>Emit temporary Go, format it, and run it with <code>go run</code>.</td>
+</tr>
+<tr>
+<td><code>gcli run --lsp</code></td>
+<td>Start the language server.</td>
+</tr>
+<tr>
+<td><code>gcli run --stdio</code></td>
+<td>Start the language server over standard input/output.</td>
+</tr>
+</tbody>
+</table>
+<p>This revision does not implement <code>gcli init</code>, manifest-based builds, native
+compiler flags, or package-manager commands. The CLI's project-mode branches
+are not a substitute for file builds.</p>
+<h2 id="regression-tests">Regression tests</h2>
+<p>From the compiler repository root, run:</p>
+<pre><code class="language-console">nob test
+</code></pre>
+<p>The command rebuilds the compiler test executable, then:</p>
+<ol>
+<li>Compiles every top-level <code>tests/*.g</code> file.</li>
+<li>Formats generated Go and builds it with Go.</li>
+<li>Runs each test executable; tests use assertions to report behavior.</li>
+<li>Verifies that every <code>tests/compile_fail/*.g</code> fixture is rejected.</li>
+<li>Builds and runs <code>examples/tagged_union.g</code> as an integration smoke test.</li>
+</ol>
+<p>Tests that create files use <code>build/tests/</code> so artifacts stay under the build
+directory. Successful runs print <code>PASS</code> lines. Expected compile failures also
+print diagnostics; they are successful test outcomes when the compiler exits
+unsuccessfully.</p>
+<h3 id="add-a-regression-test">Add a regression test</h3>
+<ul>
+<li>Put a self-contained executable test in <code>tests/</code> with a <code>.g</code> extension.</li>
+<li>Import the modules exercised by the test.</li>
+<li>Use <code>std.assert</code> to make the expected result explicit.</li>
+<li>Put syntax or type errors expected to be rejected in
+  <code>tests/compile_fail/</code>.</li>
+<li>Run <code>nob test</code> before submitting a compiler or standard-library change.</li>
+</ul>
+<p>The runner currently has no filtering, snapshot comparison, or isolated test
+process timeouts. Avoid tests that depend on network access, user-specific
+paths, or a particular filesystem layout.</p>
+<h2 id="language-server">Language server</h2>
+<p><code>gcli run --lsp</code> starts the language server. <code>gcli run --stdio</code> selects
+standard input/output transport for editor clients. The CLI links an external
+<code>lsp</code> development library; see <a href="../build-from-source/">Build from source</a>.
+Supported language features may be less complete than the command-line
+compiler.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<ul>
+<li>Keep the generated Go file when investigating backend or Go compiler errors.</li>
+<li><code>go fmt</code> errors indicate malformed generated Go and are distinct from a
+  Glang parser/type-checker diagnostic.</li>
+<li>Use the exact source revision and Go version when reporting a failure.</li>
+<li>Missing Glang modules are source/module lookup problems; missing Go tools or
+  imported Go packages are toolchain problems.</li>
+</ul>
+
+  <br>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="../examples/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="../examples/" class="btn btn-xs btn-link">
+        Examples
+      </a>
+    </div>
+    
+    <div class="wm-article-nav">
+      <a href="../native-interop/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../native-interop/" class="btn btn-xs btn-link">
+        Go backend and interoperability
+      </a>
+    </div>
+    
+  </div>
+
+    <br>
+</div>
+
+<footer class="container-fluid wm-page-content">
+  <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a> using <a href="https://github.com/gristlabs/mkdocs-windmill">Windmill</a> theme by Grist Labs.</p>
+</footer>
+
+</body>
+</html>

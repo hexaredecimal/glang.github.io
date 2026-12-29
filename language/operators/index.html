@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    
+    <link rel="canonical" href="https://glang.github.io/language/operators/">
+    <link rel="shortcut icon" href="../../img/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+    <title>Operators - lang</title>
+    <link href="../../css/bootstrap-3.3.7.min.css" rel="stylesheet">
+    <link href="../../css/font-awesome-4.7.0.css" rel="stylesheet">
+    <link href="../../css/base.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/highlight.css">
+    <link href="../../css/glang.css" rel="stylesheet">
+    <!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
+    <![endif]-->
+
+    <script src="../../js/jquery-3.2.1.min.js"></script>
+    <script src="../../js/bootstrap-3.3.7.min.js"></script>
+    <script src="../../js/highlight.pack.js"></script>
+    
+    <base target="_top">
+    <script>
+      var base_url = '../..';
+      var is_top_frame = false;
+        
+        var pageToc = [
+          {title: "Operators and literals", url: "#_top", children: [
+              {title: "Built-in operators", url: "#built-in-operators" },
+              {title: "sizeof(Type)", url: "#sizeoftype" },
+              {title: "Custom operators", url: "#custom-operators" },
+              {title: "String concatenation", url: "#string-concatenation" },
+              {title: "Filesystem path join", url: "#filesystem-path-join" },
+              {title: "User-defined literal suffixes", url: "#user-defined-literal-suffixes" },
+              {title: "Not built-in syntax", url: "#not-built-in-syntax" },
+          ]},
+        ];
+
+    </script>
+    <script src="../../js/base.js"></script>
+      <script src="../../js/glang.js"></script> 
+</head>
+
+<body>
+<script>
+if (is_top_frame) { $('body').addClass('wm-top-page'); }
+</script>
+
+
+
+<div class="container-fluid wm-page-content">
+  <a name="_top"></a>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="../memory/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="../memory/" class="btn btn-xs btn-link">
+        Memory and ownership
+      </a>
+    </div>
+    
+    <div class="wm-article-nav">
+      <a href="../control-flow/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../control-flow/" class="btn btn-xs btn-link">
+        Control flow
+      </a>
+    </div>
+    
+  </div>
+
+    
+
+    <h1 id="operators-and-literals">Operators and literals</h1>
+<h2 id="built-in-operators">Built-in operators</h2>
+<p>The frontend supports arithmetic, comparisons, logical and bitwise
+expressions, assignments, member access, calls, indexing, and slicing. The Go
+backend provides the generated operation where the Glang type checker allows
+it. Pointer arithmetic is not supported.</p>
+<h2 id="sizeoftype"><code>sizeof(Type)</code></h2>
+<p><code>sizeof(Type)</code> returns the generated Go representation's size in bytes as an
+<code>ulong</code>. It supports primitive, pointer, array, slice, tuple, struct, union,
+enum, hashmap, function, and generic types:</p>
+<pre><code class="language-glang">ulong integer_size = sizeof(int);
+ulong point_size = sizeof(Point);
+ulong slice_header_size = sizeof(int[]);
+</code></pre>
+<p>The value follows Go's target architecture and layout rules; it is not a
+promise of C or C++ ABI layout. In generated code the compiler uses
+<code>unsafe.Sizeof</code> on a zero value of the requested type.</p>
+<p>Use parentheses to make mixed expressions clear:</p>
+<pre><code class="language-glang">bool valid = (count &gt;= 0) &amp;&amp; (count &lt; limit);
+</code></pre>
+<h2 id="custom-operators">Custom operators</h2>
+<p>Custom operators are ordinary Glang functions selected by attributes. Quote
+the operator token with backticks in its declaration; use the token normally
+at the call site:</p>
+<pre><code class="language-glang">struct Point {
+    int x;
+    int y;
+}
+
+[[infix_operator]]
+Point `+`(Point left, Point right) =&gt;
+    Point{left.x + right.x, left.y + right.y};
+
+void main() {
+    Point result = Point{1, 2} + Point{3, 4};
+}
+</code></pre>
+<p>The operator categories are <code>[[infix_operator]]</code>, <code>[[prefix_operator]]</code>,
+<code>[[postfix_operator]]</code>, <code>[[assign_operator]]</code>, and <code>[[index_operator]]</code>.
+Assignment operators receive a mutable pointer to the left-hand value:</p>
+<pre><code class="language-glang">[[assign_operator]]
+void `+=`(Point* left, Point right) {
+    *left = *left + right;
+}
+</code></pre>
+<p>The compiler resolves custom operators from the declarations in imported
+modules. <code>[[no_custom_operators]]</code> disables lookup in supported declaration
+contexts.</p>
+<h2 id="string-concatenation">String concatenation</h2>
+<p>String <code>+</code> and <code>+=</code> are defined by the Glang <code>std.string</code> module, not by a
+compiler-specific string concatenation rule:</p>
+<pre><code class="language-glang">import std.string;
+
+void main() {
+    std::string message = &quot;hello&quot;;
+    message += &quot;, Glang&quot;;
+    std::string combined = message + &quot;!&quot;;
+}
+</code></pre>
+<p>Import <code>std.string</code> whenever these operators are needed. The module implements
+<code>+</code> as an infix operator and <code>+=</code> as a custom assignment operator.</p>
+<h2 id="filesystem-path-join">Filesystem path join</h2>
+<p><code>std.fs.path</code> declares <code>/</code> as an infix path-joining operator:</p>
+<pre><code class="language-glang">import std.fs.path;
+
+std::string output = &quot;build&quot; / &quot;result.txt&quot;;
+</code></pre>
+<p>It delegates to Go's <code>filepath.Join</code>.</p>
+<h2 id="user-defined-literal-suffixes">User-defined literal suffixes</h2>
+<p><code>[[user_literal]]</code> associates a suffix with a conversion function:</p>
+<pre><code class="language-glang">struct Meters {
+    double value;
+}
+
+[[user_literal]]
+Meters m(double value) =&gt; Meters{value: value};
+
+void main() {
+    Meters distance = 12.5m;
+}
+</code></pre>
+<p>The suffix token is resolved to the corresponding declared function. Only
+literal forms supported by the lexer can use a suffix.</p>
+<h2 id="not-built-in-syntax">Not built-in syntax</h2>
+<p>Arrow function types <code>(Args) -&gt; Result</code>, the alternate range-loop form
+<code>for (item in values)</code>, and the <code>|&gt;</code> pipeline operator are not supported by
+the current parser. Arrow lambda expressions remain supported, but are not
+function type declarations. See
+<a href="../functions-and-generics/">Functions and generics</a>.</p>
+
+  <br>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="../memory/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="../memory/" class="btn btn-xs btn-link">
+        Memory and ownership
+      </a>
+    </div>
+    
+    <div class="wm-article-nav">
+      <a href="../control-flow/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../control-flow/" class="btn btn-xs btn-link">
+        Control flow
+      </a>
+    </div>
+    
+  </div>
+
+    <br>
+</div>
+
+<footer class="container-fluid wm-page-content">
+  <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a> using <a href="https://github.com/gristlabs/mkdocs-windmill">Windmill</a> theme by Grist Labs.</p>
+</footer>
+
+</body>
+</html>

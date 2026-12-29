@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    
+    <link rel="canonical" href="https://glang.github.io/language/functions-and-generics/">
+    <link rel="shortcut icon" href="../../img/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+    <title>Functions and generics - lang</title>
+    <link href="../../css/bootstrap-3.3.7.min.css" rel="stylesheet">
+    <link href="../../css/font-awesome-4.7.0.css" rel="stylesheet">
+    <link href="../../css/base.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/highlight.css">
+    <link href="../../css/glang.css" rel="stylesheet">
+    <!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
+    <![endif]-->
+
+    <script src="../../js/jquery-3.2.1.min.js"></script>
+    <script src="../../js/bootstrap-3.3.7.min.js"></script>
+    <script src="../../js/highlight.pack.js"></script>
+    
+    <base target="_top">
+    <script>
+      var base_url = '../..';
+      var is_top_frame = false;
+        
+        var pageToc = [
+          {title: "Functions and generics", url: "#_top", children: [
+              {title: "Function declarations", url: "#function-declarations" },
+              {title: "Associated functions and UFCS", url: "#associated-functions-and-ufcs" },
+              {title: "Function pointers and lambdas", url: "#function-pointers-and-lambdas" },
+              {title: "Generic functions and types", url: "#generic-functions-and-types" },
+              {title: "Variadic parameters", url: "#variadic-parameters" },
+          ]},
+        ];
+
+    </script>
+    <script src="../../js/base.js"></script>
+      <script src="../../js/glang.js"></script> 
+</head>
+
+<body>
+<script>
+if (is_top_frame) { $('body').addClass('wm-top-page'); }
+</script>
+
+
+
+<div class="container-fluid wm-page-content">
+  <a name="_top"></a>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="../control-flow/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="../control-flow/" class="btn btn-xs btn-link">
+        Control flow
+      </a>
+    </div>
+    
+    <div class="wm-article-nav">
+      <a href="../types/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../types/" class="btn btn-xs btn-link">
+        Types and data
+      </a>
+    </div>
+    
+  </div>
+
+    
+
+    <h1 id="functions-and-generics">Functions and generics</h1>
+<h2 id="function-declarations">Function declarations</h2>
+<p>A function declaration states its return type, name, and parameter types.
+Bodies may be blocks or single expressions introduced by <code>=&gt;</code>:</p>
+<pre><code class="language-glang">int add(int left, int right) =&gt; left + right;
+
+int divide_or_zero(int numerator, int denominator) {
+    if (denominator == 0) {
+        return 0;
+    }
+    return numerator / denominator;
+}
+</code></pre>
+<p><code>main</code> may return <code>void</code> or <code>int</code>. Overloads can share a name when their
+parameter types differ.</p>
+<h2 id="associated-functions-and-ufcs">Associated functions and UFCS</h2>
+<p>Functions may be declared with a qualified owner. A function whose first
+parameter is a pointer to the owner can be called using member syntax:</p>
+<pre><code class="language-glang">struct Counter {
+    int value;
+}
+
+Counter Counter::new(int initial) =&gt; Counter{value: initial};
+
+void increment(Counter* self, int amount) {
+    self.value += amount;
+}
+
+void main() {
+    Counter counter = Counter::new(0);
+    counter.increment(3);
+}
+</code></pre>
+<p>Uniform Function Call Syntax (UFCS) resolves a compatible free function as a
+receiver call. It does not create a separate runtime method mechanism.</p>
+<h2 id="function-pointers-and-lambdas">Function pointers and lambdas</h2>
+<p>Function pointer types use C-style declarators:</p>
+<pre><code class="language-glang">int double_value(int value) =&gt; value * 2;
+
+void main() {
+    int (*transform)(int) = double_value;
+    int answer = transform(21);
+}
+</code></pre>
+<p>Variadic function pointers use a trailing <code>...</code> in the declarator:
+<code>int (*callback)(int, ...)</code>. Arrow-style function types such as
+<code>(int) -&gt; int</code> are not accepted.</p>
+<p>Arrow lambda expressions are distinct from function types. A lambda can
+capture local values:</p>
+<pre><code class="language-glang">void main() {
+    int bias = 4;
+    auto add_bias = { int value -&gt; value + bias; };
+    int result = add_bias(3);
+}
+</code></pre>
+<p>The Go backend represents closures as Go function values. They are not native
+C function pointers and do not provide C ABI interoperability.</p>
+<h2 id="generic-functions-and-types">Generic functions and types</h2>
+<p>Generic parameter names appear in angle brackets:</p>
+<pre><code class="language-glang">T identity&lt;T&gt;(T value) =&gt; value;
+
+void main() {
+    int number = identity(42);
+}
+</code></pre>
+<p>Generic structs and functions are specialized for concrete uses. Standard
+containers demonstrate generic type arguments:</p>
+<pre><code class="language-glang">import std.container.array;
+
+std::Array&lt;int, 3&gt; values = std::Array&lt;int, 3&gt;::new();
+</code></pre>
+<p>Const literal parameters can express compile-time values such as fixed
+dimensions. The current implementation supports integer, boolean, and
+character literal arguments where accepted by the declaration.</p>
+<h2 id="variadic-parameters">Variadic parameters</h2>
+<p>A homogeneous variadic parameter is declared with an ellipsis after its type.
+Inside the function, the values are a slice:</p>
+<pre><code class="language-glang">int sum(int initial, int ... values) {
+    int result = initial;
+    for (int value : values) {
+        result += value;
+    }
+    return result;
+}
+</code></pre>
+<p>For heterogeneous values, use <code>std::any ... values</code>:</p>
+<pre><code class="language-glang">import std.any;
+import std.print;
+
+void report(std::any ... values) {
+    std::println(&quot;{}&quot;, values.length);
+}
+</code></pre>
+<p>Callers pass ordinary comma-separated arguments; the compiler packs the tail
+into a slice, including an empty slice when no values are supplied. Generic
+type packs (<code>&lt;T...&gt;</code>) and call-site spreading (<code>values...</code>) are unsupported.</p>
+<p>See <a href="../types/">Types and data</a> for function pointers and
+<a href="../control-flow/">Control flow</a> for range iteration over slices.</p>
+
+  <br>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="../control-flow/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="../control-flow/" class="btn btn-xs btn-link">
+        Control flow
+      </a>
+    </div>
+    
+    <div class="wm-article-nav">
+      <a href="../types/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../types/" class="btn btn-xs btn-link">
+        Types and data
+      </a>
+    </div>
+    
+  </div>
+
+    <br>
+</div>
+
+<footer class="container-fluid wm-page-content">
+  <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a> using <a href="https://github.com/gristlabs/mkdocs-windmill">Windmill</a> theme by Grist Labs.</p>
+</footer>
+
+</body>
+</html>

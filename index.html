@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Glang language guide, standard-library reference, and Go backend documentation.">
+    
+    <link rel="canonical" href="https://glang.github.io/">
+    <link rel="shortcut icon" href="./img/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+    <title>lang</title>
+    <link href="./css/bootstrap-3.3.7.min.css" rel="stylesheet">
+    <link href="./css/font-awesome-4.7.0.css" rel="stylesheet">
+    <link href="./css/base.css" rel="stylesheet">
+    <link rel="stylesheet" href="./css/highlight.css">
+    <link href="css/glang.css" rel="stylesheet">
+    <!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
+    <![endif]-->
+
+    <script src="./js/jquery-3.2.1.min.js"></script>
+    <script src="./js/bootstrap-3.3.7.min.js"></script>
+    <script src="./js/highlight.pack.js"></script>
+    
+      <script src="./js/elasticlunr.min.js"></script>
+    
+    <base target="_top">
+    <script>
+      var base_url = '.';
+      var is_top_frame = (window === window.parent);
+        
+        var pageToc = [
+          {title: "Start here", url: "#_top", children: [
+          ]},
+          {title: "Hello, Glang", url: "#hello-glang", children: [
+          ]},
+          {title: "What the language includes", url: "#what-the-language-includes", children: [
+          ]},
+          {title: "Project links", url: "#project-links", children: [
+          ]},
+        ];
+
+    </script>
+    <script src="./js/base.js"></script>
+      <script src="js/glang.js"></script> 
+</head>
+
+<body>
+<script>
+if (is_top_frame) { $('body').addClass('wm-top-page'); }
+</script>
+
+<nav class="navbar wm-page-top-frame">
+  <div class="container-fluid wm-top-container">
+    
+    <div class="wm-top-tool pull-right wm-vcenter">
+      <form class="dropdown wm-vcentered" id="wm-search-form" action="./search.html">
+        
+        <button id="wm-search-show" class="btn btn-sm btn-default" type="submit"
+          ><i class="fa fa-search" aria-hidden="true"></i></button>
+
+        <div class="input-group input-group-sm wm-top-search">
+          <input type="text" name="q" class="form-control" id="mkdocs-search-query" placeholder="Search" autocomplete="off">
+          <span class="input-group-btn" role="search">
+            
+            <button class="btn btn-default dropdown-toggle collapse" data-toggle="dropdown" type="button"><span class="caret"></span></button>
+            <ul id="mkdocs-search-results" class="dropdown-menu dropdown-menu-right"></ul>
+            <button id="wm-search-go" class="btn btn-default" type="submit"><i class="fa fa-search" aria-hidden="true"></i></button>
+          </span>
+        </div>
+      </form>
+    </div>
+
+    
+    <div class="wm-top-tool wm-vcenter pull-right wm-small-left">
+      <button id="wm-toc-button" type="button" class="btn btn-sm btn-default wm-vcentered"><i class="fa fa-th-list" aria-hidden="true"></i></button>
+    </div>
+
+    
+    
+
+    
+    <a href="" class="wm-top-brand wm-top-link wm-vcenter">
+      
+      <div class="wm-top-title">
+        lang<br>
+        
+      </div>
+    </a>
+  </div>
+</nav>
+
+  <div id="main-content" class="wm-page-top-frame">
+    
+<nav class="wm-toc-pane">
+  
+  <ul class="wm-toctree">
+        <li class="wm-toc-li wm-toc-lev1 "><a href="" class="wm-article-link wm-toc-text">Home</a>
+</li>
+        <li class="wm-toc-li wm-toc-lev1 "><a href="downloads/" class="wm-article-link wm-toc-text">Download</a>
+</li>
+        <li class="wm-toc-li wm-toc-lev1 "><a href="getting-started/" class="wm-article-link wm-toc-text">Getting started</a>
+</li>
+        <li class="wm-toc-li wm-toc-lev1 "><a href="build-from-source/" class="wm-article-link wm-toc-text">Build from source</a>
+</li>
+        <li class="wm-toc-li wm-toc-lev1 "><a href="projects/" class="wm-article-link wm-toc-text">Projects and imports</a>
+</li>
+        <li class="wm-toc-li wm-toc-lev1 wm-toc-opener"><span class="wm-toc-text">Language</span>
+</li>
+<li class="wm-toc-li-nested collapse">
+  <ul class="wm-toctree">
+      <li class="wm-toc-li wm-toc-lev2 "><a href="language/" class="wm-article-link wm-toc-text">Overview</a>
+</li>
+      <li class="wm-toc-li wm-toc-lev2 "><a href="language/lexical-structure/" class="wm-article-link wm-toc-text">Lexical structure</a>
+</li>
+      <li class="wm-toc-li wm-toc-lev2 "><a href="language/types/" class="wm-article-link wm-toc-text">Types and data</a>
+</li>
+      <li class="wm-toc-li wm-toc-lev2 "><a href="language/functions-and-generics/" class="wm-article-link wm-toc-text">Functions and generics</a>
+</li>
+      <li class="wm-toc-li wm-toc-lev2 "><a href="language/control-flow/" class="wm-article-link wm-toc-text">Control flow</a>
+</li>
+      <li class="wm-toc-li wm-toc-lev2 "><a href="language/operators/" class="wm-article-link wm-toc-text">Operators</a>
+</li>
+      <li class="wm-toc-li wm-toc-lev2 "><a href="language/memory/" class="wm-article-link wm-toc-text">Memory and ownership</a>
+</li>
+      <li class="wm-toc-li wm-toc-lev2 "><a href="language/attributes-and-reflection/" class="wm-article-link wm-toc-text">Attributes and reflection</a>
+</li>
+      <li class="wm-toc-li wm-toc-lev2 "><a href="language/async/" class="wm-article-link wm-toc-text">Async status</a>
+</li>
+  </ul>
+</li>
+
+        <li class="wm-toc-li wm-toc-lev1 wm-toc-opener"><span class="wm-toc-text">Standard library</span>
+</li>
+<li class="wm-toc-li-nested collapse">
+  <ul class="wm-toctree">
+      <li class="wm-toc-li wm-toc-lev2 "><a href="standard-library/" class="wm-article-link wm-toc-text">Overview</a>
+</li>
+      <li class="wm-toc-li wm-toc-lev2 "><a href="standard-library/containers/" class="wm-article-link wm-toc-text">Containers and algorithms</a>
+</li>
+      <li class="wm-toc-li wm-toc-lev2 "><a href="standard-library/strings-and-io/" class="wm-article-link wm-toc-text">Strings, I/O, and files</a>
+</li>
+      <li class="wm-toc-li wm-toc-lev2 "><a href="standard-library/time/" class="wm-article-link wm-toc-text">Time APIs (not available)</a>
+</li>
+  </ul>
+</li>
+
+        <li class="wm-toc-li wm-toc-lev1 "><a href="native-interop/" class="wm-article-link wm-toc-text">Go backend and interoperability</a>
+</li>
+        <li class="wm-toc-li wm-toc-lev1 "><a href="toolchain/" class="wm-article-link wm-toc-text">CLI, tests, and editor support</a>
+</li>
+        <li class="wm-toc-li wm-toc-lev1 "><a href="examples/" class="wm-article-link wm-toc-text">Examples</a>
+</li>
+        <li class="wm-toc-li wm-toc-lev1 "><a href="limitations/" class="wm-article-link wm-toc-text">Current limitations</a>
+</li>
+  </ul>
+</nav>
+
+    <div class="wm-content-pane">
+      <iframe class="wm-article" name="article"></iframe>
+    </div>
+  </div>
+
+<div class="container-fluid wm-page-content">
+  <a name="_top"></a>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="downloads/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="downloads/" class="btn btn-xs btn-link">
+        Download
+      </a>
+    </div>
+    
+  </div>
+
+    
+
+    <div class="glang-hero">
+    <img src="assets/images/glang.png"/>
+    <div>
+        <h1>Glang</h1>
+        <p><b>A small, statically typed, C-like language that compiles to native C++.</b></p>
+        <p>
+            Glang keeps familiar control flow and direct memory access while adding generics, UFCS, custom operators, closures, a growing standard library, typed metadata, and C++20 coroutine support.
+        </p>
+        <p>
+            Glang is experimental: syntax and library APIs may change. The compiler currently emits C++26 and uses the host C++ compiler for native builds. Read <a href="/#limitations/">Current limitations</a> before relying on it for production work.
+        </p>
+    </div>
+</div>
+
+<h2 id="start-here">Start here</h2>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Install from source</td>
+<td><a href="downloads/">Downloads</a> and <a href="build-from-source/">Build from source</a></td>
+</tr>
+<tr>
+<td>Compile a first program</td>
+<td><a href="getting-started/">Getting started</a></td>
+</tr>
+<tr>
+<td>Organize source modules</td>
+<td><a href="projects/">Source files and imports</a></td>
+</tr>
+<tr>
+<td>Learn the syntax</td>
+<td><a href="language/">Language overview</a></td>
+</tr>
+<tr>
+<td>Browse current APIs</td>
+<td><a href="standard-library/">Standard library</a></td>
+</tr>
+<tr>
+<td>Run regression tests</td>
+<td><a href="toolchain/">CLI and tests</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="hello-glang">Hello, Glang</h2>
+<pre><code class="language-glang">import std.assert;
+import std.print;
+import std.string;
+
+int square(int value) =&gt; value * value;
+
+void main() {
+   std::string message = std::format(&quot;Glang says: {}&quot;, square(6));
+   std::println(&quot;{}&quot;, message);
+   assert(square(6) == 36, &quot;square&quot;);
+}
+</code></pre>
+<p>Save this as <code>hello.g</code>, then build it with <code>gcli</code>:</p>
+<pre><code class="language-console">gcli build hello.g -o hello
+</code></pre>
+<p>The compiler emits Go source, runs <code>go fmt</code>, and invokes <code>go build</code>. Run
+<code>hello.exe</code> on Windows or <code>./hello</code> on Unix-like systems. Use
+<code>gcli build hello.g --go -o hello.go</code> to emit formatted Go without building an
+executable.</p>
+<h2 id="what-the-language-includes">What the language includes</h2>
+<ul>
+<li>C-like scalar types, structs, tagged unions, enums, tuples, pointers, arrays,
+ slices, and compiler-provided hashmaps.</li>
+<li>Generic functions and containers, closures, C-style function pointers, and
+ homogeneous or <code>std::any</code> variadic slices.</li>
+<li>UFCS, overloads, and explicit custom infix, prefix, postfix, assignment, and
+ indexing operators.</li>
+<li>Colon-based range iteration, <code>switch</code>, and <code>defer</code>.</li>
+<li>A source standard library for strings, symbols, containers, options/results,
+ basic math, formatting, files, and paths.</li>
+<li>A C++20 compiler frontend that generates Go; Go formats and builds the
+ generated program.</li>
+</ul>
+<h2 id="project-links">Project links</h2>
+<ul>
+<li><a href="https://github.com/hexaredecimal/glang">Source repository</a></li>
+<li><a href="https://github.com/hexaredecimal/glang/releases">Releases and binary assets</a></li>
+<li><a href="https://github.com/hexaredecimal/glang/archive/refs/heads/main.zip">Download source ZIP</a></li>
+<li><a href="https://github.com/hexaredecimal/glang/archive/refs/heads/main.tar.gz">Download source tarball</a></li>
+<li><a href="LICENSE/">License</a></li>
+</ul>
+<p>Glang is experimental. The <a href="limitations/">limitations page</a> documents
+features from older backends that are not available in the current Go
+implementation.</p>
+
+  <br>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="downloads/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="downloads/" class="btn btn-xs btn-link">
+        Download
+      </a>
+    </div>
+    
+  </div>
+
+    <br>
+</div>
+
+<footer class="container-fluid wm-page-content">
+  <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a> using <a href="https://github.com/gristlabs/mkdocs-windmill">Windmill</a> theme by Grist Labs.</p>
+</footer>
+
+</body>
+</html>
+<!--
+MkDocs version : 1.6.1
+Build Date UTC : 2026-12-29 15:32:36.752701+00:00
+-->

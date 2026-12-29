@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    
+    <link rel="canonical" href="https://glang.github.io/language/memory/">
+    <link rel="shortcut icon" href="../../img/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+    <title>Memory and ownership - lang</title>
+    <link href="../../css/bootstrap-3.3.7.min.css" rel="stylesheet">
+    <link href="../../css/font-awesome-4.7.0.css" rel="stylesheet">
+    <link href="../../css/base.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/highlight.css">
+    <link href="../../css/glang.css" rel="stylesheet">
+    <!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
+    <![endif]-->
+
+    <script src="../../js/jquery-3.2.1.min.js"></script>
+    <script src="../../js/bootstrap-3.3.7.min.js"></script>
+    <script src="../../js/highlight.pack.js"></script>
+    
+    <base target="_top">
+    <script>
+      var base_url = '../..';
+      var is_top_frame = false;
+        
+        var pageToc = [
+          {title: "Memory and lifetime", url: "#_top", children: [
+              {title: "Values and pointers", url: "#values-and-pointers" },
+              {title: "Arrays and slices", url: "#arrays-and-slices" },
+              {title: "Standard containers", url: "#standard-containers" },
+              {title: "Cleanup with defer", url: "#cleanup-with-defer" },
+              {title: "No ownership framework", url: "#no-ownership-framework" },
+          ]},
+        ];
+
+    </script>
+    <script src="../../js/base.js"></script>
+      <script src="../../js/glang.js"></script> 
+</head>
+
+<body>
+<script>
+if (is_top_frame) { $('body').addClass('wm-top-page'); }
+</script>
+
+
+
+<div class="container-fluid wm-page-content">
+  <a name="_top"></a>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="../attributes-and-reflection/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="../attributes-and-reflection/" class="btn btn-xs btn-link">
+        Attributes and reflection
+      </a>
+    </div>
+    
+    <div class="wm-article-nav">
+      <a href="../operators/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../operators/" class="btn btn-xs btn-link">
+        Operators
+      </a>
+    </div>
+    
+  </div>
+
+    
+
+    <h1 id="memory-and-lifetime">Memory and lifetime</h1>
+<p>Glang uses Go as its generated runtime, but exposes pointers, arrays, slices,
+and mutable references in its source language. These features do not add a
+borrow checker or static lifetime analysis. Treat every pointer and slice as
+an explicit lifetime responsibility.</p>
+<h2 id="values-and-pointers">Values and pointers</h2>
+<p>Scalars and structs are value types. <code>T*</code> is a pointer to <code>T</code>; <code>&amp;value</code> takes
+an address and <code>*pointer</code> dereferences it:</p>
+<pre><code class="language-glang">int value = 10;
+int* pointer = &amp;value;
+*pointer = 11;
+</code></pre>
+<p>The compiler does not prove that a pointer is non-null or remains valid.
+<code>nullptr</code> maps to Go's <code>nil</code>; compare pointers to <code>nullptr</code> before use when
+they may be absent.</p>
+<h2 id="arrays-and-slices">Arrays and slices</h2>
+<p><code>T[N]</code> is a fixed-size array and <code>T[]</code> is a slice. A slice references backing
+storage rather than owning an independent copy:</p>
+<pre><code class="language-glang">int[4] values = [1, 2, 3, 4];
+int[] view = values[1..3];
+</code></pre>
+<p>Do not let a slice outlive the storage it refers to. Slice indexing and
+lengths are generated using Go operations, but the language has no ownership
+tracking and raw pointer operations remain unsafe.</p>
+<h2 id="standard-containers">Standard containers</h2>
+<p>The current list, set, stack, and queue modules are Glang implementations
+using slices and other standard containers. Their copy and mutation behavior
+is defined by their source implementation; do not assume a clone or deep-copy
+operation unless the module provides one.</p>
+<h2 id="cleanup-with-defer">Cleanup with <code>defer</code></h2>
+<p><code>defer</code> runs a statement when the enclosing function returns and runs deferred
+statements in last-in-first-out order:</p>
+<pre><code class="language-glang">void use_resource(Resource* resource) {
+    defer resource.release();
+    resource.process();
+}
+</code></pre>
+<p>It is a control-flow facility, not automatic destruction. It does not run
+after process termination or make a dangling pointer safe.</p>
+<h2 id="no-ownership-framework">No ownership framework</h2>
+<p>The current standard-library tree does not include the historical
+<code>Ref&lt;T&gt;</code>, <code>Weak&lt;T&gt;</code>, or <code>Owned&lt;T&gt;</code> APIs. Applications should not rely on
+examples or documentation for those removed modules.</p>
+<p>Practical rules:</p>
+<ul>
+<li>Keep ownership and release responsibilities explicit.</li>
+<li>Do not return a slice referring to a local array.</li>
+<li>Validate nullable pointers before dereferencing.</li>
+<li>Check <code>std::Option&lt;T&gt;</code> and <code>std::Result&lt;T&gt;</code> before unwrapping.</li>
+<li>Use <code>nob test</code> and inspect generated Go when lifetime assumptions matter.</li>
+</ul>
+
+  <br>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav pull-right">
+      <a href="../attributes-and-reflection/" class="btn btn-xs btn-default pull-right">
+        Next
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a href="../attributes-and-reflection/" class="btn btn-xs btn-link">
+        Attributes and reflection
+      </a>
+    </div>
+    
+    <div class="wm-article-nav">
+      <a href="../operators/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../operators/" class="btn btn-xs btn-link">
+        Operators
+      </a>
+    </div>
+    
+  </div>
+
+    <br>
+</div>
+
+<footer class="container-fluid wm-page-content">
+  <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a> using <a href="https://github.com/gristlabs/mkdocs-windmill">Windmill</a> theme by Grist Labs.</p>
+</footer>
+
+</body>
+</html>

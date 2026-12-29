@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    
+    <link rel="canonical" href="https://glang.github.io/limitations/">
+    <link rel="shortcut icon" href="../img/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+    <title>Current limitations - lang</title>
+    <link href="../css/bootstrap-3.3.7.min.css" rel="stylesheet">
+    <link href="../css/font-awesome-4.7.0.css" rel="stylesheet">
+    <link href="../css/base.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/highlight.css">
+    <link href="../css/glang.css" rel="stylesheet">
+    <!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
+    <![endif]-->
+
+    <script src="../js/jquery-3.2.1.min.js"></script>
+    <script src="../js/bootstrap-3.3.7.min.js"></script>
+    <script src="../js/highlight.pack.js"></script>
+    
+    <base target="_top">
+    <script>
+      var base_url = '..';
+      var is_top_frame = false;
+        
+        var pageToc = [
+          {title: "Current limitations", url: "#_top", children: [
+              {title: "Language and backend", url: "#language-and-backend" },
+              {title: "Interoperability and safety", url: "#interoperability-and-safety" },
+              {title: "Standard library", url: "#standard-library" },
+              {title: "Tooling", url: "#tooling" },
+          ]},
+        ];
+
+    </script>
+    <script src="../js/base.js"></script>
+      <script src="../js/glang.js"></script> 
+</head>
+
+<body>
+<script>
+if (is_top_frame) { $('body').addClass('wm-top-page'); }
+</script>
+
+
+
+<div class="container-fluid wm-page-content">
+  <a name="_top"></a>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav">
+      <a href="../examples/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../examples/" class="btn btn-xs btn-link">
+        Examples
+      </a>
+    </div>
+    
+  </div>
+
+    
+
+    <h1 id="current-limitations">Current limitations</h1>
+<p>Glang is experimental. Parsing, type checking, Go code generation, standard
+library coverage, and the language server do not have identical feature
+coverage. A construct may be recognized by the frontend and still fail during
+Go generation or <code>go fmt</code>.</p>
+<h2 id="language-and-backend">Language and backend</h2>
+<ul>
+<li>The backend emits Go source and uses <code>go fmt</code> and <code>go build</code>. There is no
+  current C++ code-generation backend.</li>
+<li>Tuple numeric-field access is supported; tuple/struct structural-binding
+  statements are not implemented by Go code generation.</li>
+<li>Integer literals currently support decimal digits and <code>_</code> separators.
+  Hexadecimal, binary, octal, and exponent forms are not currently tokenized
+  as numeric literals.</li>
+<li>The colon form <code>for (item : values)</code> is the supported range-for syntax.
+  The alternate <code>for (item in values)</code> form is rejected.</li>
+<li>Function types use C-style declarators such as <code>int (*callback)(int)</code>.
+  Arrow-style function types such as <code>(int) -&gt; int</code> are unsupported. Arrow
+  lambda expressions are a separate feature.</li>
+<li>Variadic function parameters are represented as slices. Heterogeneous
+  values use <code>std::any ... values</code>; generic type packs and call-site spreading
+  are not supported.</li>
+<li>Go's generated runtime implements selected compiler intrinsics for slices,
+  equality, maps, and panic/exit. Not every operation is emitted solely from
+  Glang library code.</li>
+<li>Inline Go is backend-specific and bypasses Glang type checking.</li>
+</ul>
+<h2 id="interoperability-and-safety">Interoperability and safety</h2>
+<ul>
+<li>General C and C++ ABI interoperability is not provided by the Go backend.</li>
+<li>Raw pointers have no borrow checker or lifetime analysis. Slices do not own
+  or keep their backing storage alive.</li>
+<li>Do not assume that frontend acceptance guarantees equivalent Go semantics;
+  inspect generated output and run <code>nob test</code> for the revision in use.</li>
+<li>Generated Go names and runtime helpers are not a stable ABI.</li>
+</ul>
+<h2 id="standard-library">Standard library</h2>
+<ul>
+<li>The source library currently covers strings, formatting, symbols, basic
+  containers, options/results, math helpers, paths, and file operations. It
+  is not a full Go standard-library port.</li>
+<li><code>std.time</code>, <code>std.async</code>, reflection modules, and several historical
+  <code>std.*</code> modules are not present in the current <code>std/</code> tree.</li>
+<li>Filesystem operations wrap Go <code>os</code> and <code>filepath</code> functions through typed
+  inline Go expressions. They return <code>std::Result&lt;T&gt;</code>; callers should handle
+  errors rather than assume success.</li>
+<li>String indexing/slicing uses byte offsets. String iteration decodes
+  Unicode code points; these are different indexing units.</li>
+</ul>
+<h2 id="tooling">Tooling</h2>
+<ul>
+<li>The compiler executable is a C++20 program and needs the external <code>lsp</code>
+  dependency configured by the build helper.</li>
+<li>Go must be installed and available on <code>PATH</code>.</li>
+<li>The current test runner has no test filtering, package manager, or
+  per-test timeout.</li>
+</ul>
+<p>Treat documentation and APIs as revision-specific. See
+<a href="../build-from-source/">Build from source</a> and
+<a href="../toolchain/">CLI, tests, and editor support</a>.</p>
+
+  <br>
+    
+
+    
+    
+      
+    
+
+  <div class="row wm-article-nav-buttons" role="navigation" aria-label="navigation">
+    
+    <div class="wm-article-nav">
+      <a href="../examples/" class="btn btn-xs btn-default pull-left">
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        Previous</a><a href="../examples/" class="btn btn-xs btn-link">
+        Examples
+      </a>
+    </div>
+    
+  </div>
+
+    <br>
+</div>
+
+<footer class="container-fluid wm-page-content">
+  <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a> using <a href="https://github.com/gristlabs/mkdocs-windmill">Windmill</a> theme by Grist Labs.</p>
+</footer>
+
+</body>
+</html>
