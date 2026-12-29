@@ -1,4 +1,5 @@
 site_name: lang
+site_url: https://glang.github.io
 site_description: Glang language guide, standard-library reference, and Go backend documentation.
 theme:
   name: windmill
